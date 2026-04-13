@@ -42,6 +42,10 @@ interface RawEvent {
   revenue?: number;
 }
 
+function isRawEvent(value: unknown): value is RawEvent {
+  return value !== null && typeof value === 'object';
+}
+
 export default function AdminDashboard() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -80,11 +84,12 @@ export default function AdminDashboard() {
 
       if (eventsResponse.ok) {
         const response = await readResponseJson<{ events?: unknown[] }>(eventsResponse);
-        const events: RawEvent[] = Array.isArray(response.events)
+        const eventsSource: unknown[] = Array.isArray(response.events)
           ? response.events
           : Array.isArray(response)
             ? response
             : [];
+        const events: RawEvent[] = eventsSource.filter(isRawEvent);
         
         // Calculate stats
         const totalEvents = events.length;
